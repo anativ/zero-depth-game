@@ -19,7 +19,7 @@
 
     step(dt, inp) {
       const g = this.g, w = g.w; this.t += dt; this.noGrab -= dt; this.useT = Math.max(0, this.useT - dt); this.throwT = Math.max(0, this.throwT - dt); this.land = damp(this.land, 0, 9, dt); this.drop -= dt;
-      this.jbuf = inp.jumpP ? .13 : this.jbuf - dt;
+      this.jbuf = inp.jumpP ? (g.easy ? .19 : .13) : this.jbuf - dt;
       if (this.st === 'dead') { this.vx = damp(this.vx, 0, 2, dt); this.lamp.foc = 0; return; }
       const mx = clamp(inp.mx || 0, -1, 1), dir = mx > .25 ? 1 : mx < -.25 ? -1 : 0;
       // water under us?
@@ -53,7 +53,7 @@
         if (inp.up && this.y < l.y1 - .1 && this.y >= l.y0 - .3 || inp.down && this.y > l.y0 + .5 && this.y <= l.y1 + .15) { this.lad = l; this.set('ladder'); this.vx = this.vy = 0; this.crouch = false; this.h = 1.7; if (inp.down) this.y = Math.min(this.y, l.y1 - .35); return; }
       }
       // jump
-      if (gr) this.coy = .09; else this.coy -= dt;
+      if (gr) this.coy = g.easy ? .15 : .09; else this.coy -= dt;
       if (this.jbuf > 0 && this.coy > 0 && !this.crouch) { this.vy = JUMP * (wz && deep > .5 ? .8 : 1); this.set('air'); this.coy = 0; this.jbuf = 0; this.fallY = this.y; g.fx('jump', this.x, this.y); if (this.on && this.on.vx) this.vx += this.on.vx * .7; this.on = null; }
       else if (this.jbuf > 0 && gr && this.crouch && this.on && this.on.plat) { this.drop = .22; this.jbuf = 0; this.y -= .02; this.set('air'); }
       if (this.st === 'air') { const cut = this.vy > 0 && !inp.jump ? 1.9 : this.vy < 1.5 && this.vy > -1.5 ? .8 : 1; this.vy = Math.max(-19, this.vy - G * cut * dt); }

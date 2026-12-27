@@ -3,7 +3,7 @@
   const DZ = globalThis.DZ, { clamp, lerp, damp, hyp, smooth, World, Player } = DZ, E = DZ.E, worlds = {};
   const NOINP = { mx: 0 };
   class Game {
-    constructor(hooks = {}) { this.hooks = hooks; this.t = 0; this.total = 0; this.deaths = 0; this.saved = {}; this.ch = 0; this.cam = { x: 0, y: 2, z: 15, sh: 0, k: 2.4 }; this.fade = 1; this.fadeT = 0; this.fadeK = 1.4; this.load(0); }
+    constructor(hooks = {}) { this.hooks = hooks; this.t = 0; this.total = 0; this.deaths = 0; this.saved = {}; this.ch = 0; this.aspect = 2; this.zoom = this.cz = 1; this.easy = false; this.cam = { x: 0, y: 2, z: 15, sh: 0, k: 2.4 }; this.fade = 1; this.fadeT = 0; this.fadeK = 1.4; this.load(0); }
     fx(n, ...a) { this.hooks.fx && this.hooks.fx(n, ...a); }
     hint(id, secs = 6) { this.hintId = id; this.hintT = secs; }
     shake(v) { this.cam.sh = Math.min(1.2, this.cam.sh + v); } shakeTo(v) { this.cam.sh = Math.max(this.cam.sh, v); }
@@ -60,10 +60,11 @@
     }
     camStep(dt) {
       const c = this.cam, p = this.p; c.sh = damp(c.sh, 0, 3.2, dt); let x, y, z = this.def.z || 15, k = 2.6; const s = this.camSet;
-      if (s) { x = s.x; y = s.y; z = s.z ?? z; k = s.k ?? 1.2; }
+      if (s) { x = s.x; y = s.y; z = (s.z ?? z) * this.cz; k = s.k ?? 1.2; }
       else {
         const lk = clamp(p.vx / 5, -1, 1); this.look = damp(this.look || 0, lk * 1.8 + Math.cos(p.lamp.ang) * (p.lamp.foc * 2.2 + .5), 1.3, dt); this.ly = damp(this.ly ?? 0, Math.sin(p.lamp.ang) * (p.lamp.on ? 1 + p.lamp.foc * 1.4 : 0), 1.6, dt); x = p.x + this.look; y = p.y + 2 + this.ly;
         for (const q of this.def.cams || []) if (p.x > q[0] && p.x < q[2] && p.y > q[1] && p.y < q[3]) { const o = q[4]; if (o.x != null) x = lerp(x, o.x, o.w ?? .5); if (o.y != null) y = lerp(y, o.y, o.w ?? .5); if (o.dy) y += o.dy; if (o.dx) x += o.dx; z = o.z || z; k = o.k || 1.7; }
+        z *= this.zoom * (this.tall ? (z > 16 ? 1.16 : 1) : 1); const hh = z * .287, hw = hh * this.aspect; x = clamp(x, p.x - hw * .66, p.x + hw * .66); y = clamp(y, p.y + .9 - hh * .55, p.y + .9 + hh * .55); // she never leaves the picture
       }
       if (this.snapCam) { this.snapCam = false; this.look = this.ly = 0; c.x = x; c.y = y; c.z = z; } else { c.x = damp(c.x, x, k, dt); c.y = damp(c.y, y, k, dt); c.z = damp(c.z, z, k * .6, dt); }
     }

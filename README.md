@@ -27,16 +27,16 @@ It needs an internet connection for three.js and the fonts, which load from publ
 
 | | Keyboard and mouse | Gamepad | Touch |
 |---|---|---|---|
-| Move | A, D or arrows | Left stick | Left thumb |
-| Jump | Space | A | Jump |
+| Move | A, D or arrows | Left stick | Slide your left thumb |
+| Jump | Space | A | Arrow button |
 | Crouch, climb | S, W | Left stick | Left thumb down, up |
-| Aim the lamp | Mouse | Right stick | Right thumb |
-| Focus the light | Hold left button | RT | Drag further |
-| Lamp on and off | F or right click | Y | Lamp |
-| Use | E | X | Use |
-| Throw a flare | Q | B | Flare |
+| Aim the lamp | Mouse | Right stick | Touch the picture |
+| Focus the light | Hold left button | RT | Touch and hold |
+| Lamp on and off | F or right click | Y | Bulb button |
+| Use | E | X | Hand button, when something is near |
+| Throw a flare | Q | B | Flame button |
 
-Progress is saved in the browser at every checkpoint.
+Progress is saved in the browser at every checkpoint. On a phone it plays upright or sideways, and you can add it to the home screen to play without the browser bars.
 
 ## Languages
 
@@ -57,6 +57,7 @@ All text lives in [`js/i18n.js`](js/i18n.js). To add a language, copy the `en` b
 | `js/art.js` | Level geometry and set dressing |
 | `js/actors.js` | Character rig, creature animation, particles |
 | `js/audio.js` | Synthesised sound and music |
+| `js/touch.js` | Walking stick, touch aiming and buttons for phones |
 | `js/i18n.js` | Every word on screen |
 | `js/main.js` | Input, menus, settings, frame loop |
 

@@ -1,0 +1,22 @@
+{
+  "name": "Depth Zero",
+  "short_name": "Depth Zero",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#04100e",
+  "icons": [
+    {
+      "src": "docs/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "docs/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
