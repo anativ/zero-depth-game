@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Depth Zero</title>
+<meta name="claude:search" content="Depth Zero is an original cinematic side-view platform game that runs in the browser. You play a lone maintenance technician climbing out of a drilling station 1,240 metres under the ice, using a lamp that opens machines but also draws creatures. Five chapters with light puzzles, swimming, mirrors, flares and a final climb. Dark copper and deep green, dynamic shadows, no HUD. Keyboard and mouse, gamepad or touch. Eight languages, English by default.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600&family=Cairo:wght@400;600;800&family=Karantina:wght@700&family=Open+Sans:wght@400;600&family=Oswald:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f3e6cf;--dim:#a9beb3;--cop:#e8823c;--body:Assistant,"Open Sans",Cairo,Arial,sans-serif;--head:Karantina,Oswald,Cairo,"Arial Narrow",Impact,sans-serif}
+:root:lang(ru){--body:"Open Sans",Arial,sans-serif;--head:Oswald,"Arial Narrow",sans-serif}
+:root:lang(ar){--body:Cairo,Arial,sans-serif;--head:Cairo,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#000;color:var(--ink);font:16px/1.5 var(--body);overflow:hidden;overscroll-behavior:none}
+#stage{position:fixed;inset:0;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;background:#000}
+#view{display:block;grid-area:1/1}
+.lay{position:absolute;inset:0;z-index:3;padding:max(24px,env(safe-area-inset-top)) max(6vw,24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(6vw,24px,env(safe-area-inset-left))}
+.lay[hidden]{display:none!important}
+h1,h2{font-family:var(--head);font-weight:700;margin:0;line-height:.82;text-wrap:balance}
+#title{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:20px;background:linear-gradient(to right,rgba(2,12,12,.72),rgba(2,12,12,0) 58%)}
+[dir=rtl] #title{background:linear-gradient(to left,rgba(2,12,12,.72),rgba(2,12,12,0) 58%)}
+h1{font-size:clamp(84px,17vw,230px);max-width:6.2em}
+.long h1{font-size:clamp(68px,13vw,180px);max-width:4.6em}
+:lang(ru) h1{font-size:clamp(46px,8vw,112px);line-height:1.05}
+:lang(ar) h1{font-size:clamp(56px,10vw,136px);line-height:1.2;font-weight:800}
+:root:lang(ru) :is(#pause,#settings,#over) h2,:root:lang(ar) :is(#pause,#settings,#over) h2{font-size:clamp(40px,5vw,68px);line-height:1.25}
+#title p{margin:0;max-width:25em;font-size:clamp(16px,1.5vw,20px);color:#dbe6dc}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button,select{font:600 17px/1.2 var(--body);color:var(--ink);background:rgba(4,18,16,.72);border:1px solid rgba(243,230,207,.34);border-radius:3px;min-height:48px;padding:10px 22px;cursor:pointer}
+button:hover:not(:disabled){background:rgba(24,58,50,.9);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--cop);outline-offset:3px}
+button.main{background:var(--cop);border-color:var(--cop);color:#1a0a02}
+button.main:hover{background:#ff9a52}
+button:disabled{opacity:.42;cursor:default}
+#pause,#settings,#over{touch-action:pan-y;background:rgba(1,8,7,.84);overflow:auto;display:flex;flex-direction:column;gap:20px;justify-content:safe center}
+#pause h2,#settings h2,#over h2{font-size:clamp(60px,9vw,120px)}
+#chaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;max-width:860px}
+#chaps button{display:grid;gap:2px;text-align:start;padding:12px 14px}
+#chaps b{font:700 34px/.9 Karantina,var(--head)}
+:root:lang(ru) #chaps b,:root:lang(ar) #chaps b{font:700 24px/1.2 var(--head)}
+#chaps span{font-weight:400;font-size:15px;color:var(--dim)}
+#chaps [aria-current]{border-color:var(--cop)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0;max-width:640px;color:#d5dfd6}
+dt{font-weight:600;color:var(--ink)}dd{margin:0}
+.set{display:grid;grid-template-columns:auto minmax(0,260px);gap:14px 24px;align-items:center;justify-content:start;font-size:18px}
+.set>*{width:100%}
+select{appearance:none;-webkit-appearance:none;padding-inline-end:40px;background:linear-gradient(45deg,transparent 50%,var(--ink) 50%) calc(100% - 21px) 20px/7px 7px no-repeat,linear-gradient(-45deg,transparent 50%,var(--ink) 50%) calc(100% - 14px) 20px/7px 7px no-repeat,rgba(4,18,16,.9)}
+[dir=rtl] select{background-position:14px 20px,21px 20px,0 0}
+select:hover{border-color:var(--ink)}select:focus-visible{outline:3px solid var(--cop);outline-offset:3px}
+option{background:#0a1f1b;color:var(--ink)}
+#over{align-items:center;text-align:center;background:linear-gradient(rgba(1,8,7,.1),rgba(1,8,7,.62))}
+#over p{margin:0;font-size:18px}
+#hint{position:absolute;bottom:max(7%,20px);left:50%;transform:translateX(-50%);z-index:2;display:flex;gap:8px;align-items:center;opacity:0;transition:opacity .5s;pointer-events:none;font-size:17px;width:max-content;max-width:92vw;justify-content:center;text-shadow:0 1px 6px #000}
+#hint.on{opacity:1}
+kbd{font:600 15px/1 var(--body);border:1.5px solid var(--ink);border-radius:5px;padding:7px 10px;background:rgba(2,12,11,.75);unicode-bidi:isolate}
+.corner{position:absolute;z-index:4;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:none}
+[data-mode=play] .corner{display:block}
+.corner button,#skip{min-height:44px;padding:8px 14px;font-size:15px;opacity:.62}
+.corner button:hover,.corner button:focus-visible,#skip:hover{opacity:1}
+#skip{position:absolute;z-index:4;bottom:max(18px,env(safe-area-inset-bottom));left:max(18px,env(safe-area-inset-left))}
+#skip[hidden]{display:none}
+#fl{position:absolute;z-index:2;top:max(18px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));color:#ff6b3a;font:700 26px/1 Karantina,sans-serif;letter-spacing:5px;text-shadow:0 0 12px #ff4a1c;pointer-events:none}
+#pad{display:none}
+.touch[data-mode=play] #pad{display:block}
+.touch.scene #pad{display:none}
+#pad button{position:absolute;z-index:4;width:74px;height:74px;border-radius:50%;padding:0;font-size:15px;opacity:.72;touch-action:none}
+#pad button[hidden]{display:none}
+#pad [data-k=jump]{right:max(20px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));width:88px;height:88px;border-color:var(--cop)}
+#pad [data-k=use]{right:124px;bottom:max(22px,env(safe-area-inset-bottom))}
+#pad [data-k=lamp]{right:max(20px,env(safe-area-inset-right));bottom:128px}
+#pad [data-k=flare]{right:108px;bottom:112px}
+.stick{position:absolute;z-index:3;left:0;top:0;width:0;height:0;opacity:0;pointer-events:none}
+.stick::before{content:"";position:absolute;width:112px;height:112px;margin:-56px;border:1.5px solid rgba(243,230,207,.4);border-radius:50%}
+.stick i{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(243,230,207,.5)}
+.stick.hot i{background:var(--cop)}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-size:19px;z-index:9;background:#000;padding:24px;text-align:center}
+[data-mode=play] #stage{cursor:crosshair}
+@media(max-height:460px){h1{font-size:88px}#title{gap:10px}#pause{gap:12px;justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){#hint{transition:none}}
+</style>
+</head>
+<body data-mode="load">
+<main id="stage">
+  <canvas id="view" aria-label="Depth Zero"></canvas>
+  <div id="load">Going down…</div>
+  <div id="fl" aria-hidden="true"></div>
+  <div id="hint" role="status"></div>
+  <div class="stick" id="stickL"><i></i></div><div class="stick" id="stickR"><i></i></div>
+  <div class="corner"><button id="menuBtn" data-t="pause">Pause</button></div>
+  <button id="skip" data-t="skip" hidden>Skip</button>
+  <div id="pad"><button data-k="jump">Jump</button><button data-k="use">Use</button><button data-k="lamp">Lamp</button><button data-k="flare" id="padF" hidden>Flare</button></div>
+  <section class="lay" id="title" hidden>
+    <h1 data-t="name">Depth Zero</h1>
+    <p data-t="tag">A drilling station, 1,240 metres under the ice. The power is gone. You have a lamp, and something in the walls is drawn to the light.</p>
+    <div class="row"><button class="main" id="cont" data-t="cont" hidden>Continue</button><button class="main" id="new">Start</button><button id="setT" data-t="settings">Settings</button></div>
+  </section>
+  <section class="lay" id="pause" hidden>
+    <h2 data-t="paused">Paused</h2>
+    <div class="row"><button class="main" id="resume" data-t="resume">Resume</button><button id="retry" data-t="retry">Last checkpoint</button><button id="setP" data-t="settings">Settings</button><button id="home" data-t="home">Title screen</button></div>
+    <div id="chaps"></div>
+    <dl id="help"></dl>
+  </section>
+  <section class="lay" id="settings" hidden>
+    <h2 data-t="settings">Settings</h2>
+    <div class="set"><label for="lang" data-t="language">Language</label><select id="lang"></select><label for="mute" data-t="sound">Sound</label><button id="mute">On</button></div>
+    <div class="row"><button class="main" id="back" data-t="back">Back</button><button id="full" data-t="full">Full screen</button></div>
+  </section>
+  <section class="lay" id="over" hidden>
+    <h2 data-t="name">Depth Zero</h2>
+    <p id="stat"></p>
+    <button class="main" id="again" data-t="home">Title screen</button>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/core.js"></script>
+<script src="js/player.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/game.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/art.js"></script>
+<script src="js/actors.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
